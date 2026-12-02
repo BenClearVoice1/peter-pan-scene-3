@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#17324d">
+  <title>Peter Pan — The Pirate Ship Read-Along</title>
+  <style>
+    :root { --navy:#17324d; --sky:#dff4ff; --gold:#ffcf5a; --ink:#183044; --paper:#fffdf7; --muted:#62798a; }
+    * { box-sizing:border-box; }
+    html { scroll-behavior:smooth; }
+    body { margin:0; color:var(--ink); background:linear-gradient(180deg,#dff4ff 0,#f7fbff 34%,#eef6fb 100%); font:18px/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; }
+    header { position:relative; overflow:hidden; background:var(--navy); color:white; padding:28px 20px 24px; }
+    header::after { content:""; position:absolute; inset:0 0 0 55%; background:url('assets/pirate-ship.png') center/cover; opacity:.2; }
+    .head-inner { position:relative; z-index:1; max-width:760px; margin:auto; }
+    .eyebrow { margin:0 0 4px; color:#bdeaff; font-size:.82rem; font-weight:800; letter-spacing:.12em; text-transform:uppercase; }
+    h1 { margin:0; font-size:clamp(1.8rem,7vw,3.3rem); line-height:1.05; }
+    .subtitle { max-width:580px; margin:12px 0 0; color:#eaf7ff; }
+    main { max-width:760px; margin:auto; padding:18px 14px 72px; }
+    .player { position:sticky; top:0; z-index:5; margin:0 0 18px; padding:14px; border:1px solid #c4dce8; border-radius:18px; background:rgba(255,255,255,.96); box-shadow:0 10px 30px rgba(23,50,77,.13); backdrop-filter:blur(12px); }
+    .controls { display:flex; gap:10px; align-items:center; }
+    button { min-height:52px; border:0; border-radius:14px; padding:0 18px; font:inherit; font-weight:800; cursor:pointer; }
+    #play { flex:1; color:#17324d; background:var(--gold); }
+    #stop { color:white; background:var(--navy); }
+    .status { display:flex; justify-content:space-between; gap:10px; margin-top:8px; color:var(--muted); font-size:.82rem; }
+    .progress { height:7px; margin-top:9px; overflow:hidden; border-radius:99px; background:#dceaf1; }
+    .progress span { display:block; width:0; height:100%; background:#39a6cf; transition:width .25s ease; }
+    .note { margin:0 0 18px; padding:12px 14px; border-left:5px solid #39a6cf; border-radius:8px; background:#edf9ff; font-size:.9rem; }
+    .scene { margin:0 0 18px; padding:15px; border:1px solid #d7e5ec; border-radius:18px; background:var(--paper); box-shadow:0 5px 18px rgba(23,50,77,.07); }
+    .scene h2 { margin:0 0 10px; color:var(--navy); font-size:1.08rem; }
+    .line { margin:7px 0; padding:10px 12px; border-radius:12px; transition:background .2s,transform .2s,box-shadow .2s; }
+    .line strong { display:block; margin-bottom:2px; color:#176b91; font-size:.82rem; letter-spacing:.04em; text-transform:uppercase; }
+    .line.stage { color:#536b7b; background:#f3f7f9; font-style:italic; }
+    .line.stage strong { color:#6d7e88; }
+    .line.active { color:#102231; background:#ffe28e; box-shadow:0 0 0 3px #ffcf5a; transform:scale(1.01); }
+    .line.done { background:#e9f8ef; }
+    footer { text-align:center; color:var(--muted); font-size:.82rem; }
+    @media (max-width:520px) { body{font-size:17px}.controls{align-items:stretch}.status{display:block}.status span{display:block}.scene{padding:12px}.line{padding:9px 10px} }
+  </style>
+</head>
+<body>
+  <header><div class="head-inner">
+    <p class="eyebrow">Peter Pan · Scene 3</p>
+    <h1>The Pirate Ship</h1>
+    <p class="subtitle">Listen, point to each line and read aloud. The line being spoken will turn yellow.</p>
+  </div></header>
+  <main>
+    <section class="player" aria-label="Read-along controls">
+      <div class="controls"><button id="play">▶ Start read-along</button><button id="stop">■ Stop</button></div>
+      <div class="status"><span id="now">Ready to begin</span><span id="count">0 lines</span></div>
+      <div class="progress"><span id="bar"></span></div>
+    </section>
+    <audio id="recording" preload="metadata" src="assets/scene-3-peter-pan.m4a"></audio>
+    <p class="note"><strong>Recorded by Ben and Alcott.</strong> Press Start, follow the yellow line and read along. Stage directions stay visible but are not read aloud.</p>
+    <div id="script"></div>
+    <footer>Clear Voice Education · Mobile read-along prototype</footer>
+  </main>
+<script>
+const sections = [
+  ["Scene Information",[
+    ["Characters","Characters in this scene: Narrator, Peter Pan, Tinker Bell, Wendy, John, Lost Kid 1, Lost Kid 2, Tik-Tok the Crocodile, Captain Hook, Pirate 1, Pirate 2, Audience"]]],
+  ["Hook’s Terrible Plan",[
+    ["Music cue","(Dramatic pirate music plays.)"],
+    ["Narrator","On the pirate ship, Captain Hook ties up Wendy and John. He wants to fight Peter Pan, who he knows will try to rescue them."],
+    ["Narrator","It’s a terrible plan from a terrible pirate… with terrible hair."],
+    ["Stage direction","(Captain Hook enters, hears this, glares at the Narrator and checks his hair. The two Pirates march towards him from the other side of the stage.)"],
+    ["Pirates — Marching Chant (repeat twice)","Left, right, stomp the floor! / Hook is captain—hear him roar! / Gold and treasure, ships at sea! / We are scary—one, two three!"],
+    ["Pirate 1","Captain’s coming!"],
+    ["Pirates","Captain’s coming! (The Pirates salute.)"],
+    ["Captain Hook","Pirates! This ship is a mess! Swab the decks!"],
+    ["Pirates","Swab the decks! (The Pirates mime swabbing the decks.)"],
+    ["Captain Hook","Now climb the rigging!"],
+    ["Pirates","Climb the rigging! (The Pirates mime climbing the rigging.)"]]],
+  ["Man Overboard",[
+    ["Stage direction","(Pirate 2 falls from the rigging into the sea, shouting a long “Help!” as he goes. Pirate 1 and Captain Hook point and watch him fall. The sleeping Crocodile in the corner of the stage wakes up, notices and begins to stretch comically.)"],
+    ["Captain Hook","Man overboard!"],
+    ["Pirate 1 and Captain Hook","Man overboard! (Pirate 1 and Captain Hook throw two life rings. Hook pulls Pirate 2 back to the boat using one ring and turns his back to the water. The Crocodile grabs the second ring, and Pirate 1 accidentally pulls the Crocodile aboard! Pirate 1 slowly steps back, Hook is looking towards Pirate 2 and does not notice the Crocodile.)"],
+    ["Captain Hook","Good… this ship is looking clean. Now we wait for Peter to rescue his friends, and then… we fight! (The Pirates raise their swords and cheer.)"]]],
+  ["The Crocodile Returns",[
+    ["Stage direction","(A soft “tick-tock” begins. The Crocodile enters, and the Pirates run to the edge of the stage.)"],
+    ["Narrator","Audience, what is behind Captain Hook?"],
+    ["Audience and actors","A crocodile!"],
+    ["Captain Hook","(To the audience.) Nonsense! There is no crocodile!"],
+    ["Narrator","(To the audience, holding up the card.) Ready, boys and girls. One, two, three!"],
+    ["Audience","It’s behind you!"],
+    ["Captain Hook","Oh no, it isn’t! (Hook turns; the Crocodile moves with him.)"],
+    ["Pirates","Oh yes, it is!"],
+    ["Captain Hook","Oh no, it isn’t! (Hook turns; the Crocodile moves with him.)"],
+    ["Pirates","Oh yes, it is!"],
+    ["Captain Hook","I am not afraid of anything."],
+    ["Stage direction","(The Crocodile taps Hook on the shoulder. Hook screams, runs and stands on the other side of the stage.)"],
+    ["Captain Hook","Save me, Pirates!"],
+    ["Pirate 1","Shoo! Go away, you giant handbag!"],
+    ["Stage direction","(Pirate 1 shoos the Crocodile away with a broom. Both Pirates return to the centre of the stage.)"]]],
+  ["Peter Pan to the Rescue",[
+    ["Narrator","Hook and the Pirates waited for Peter Pan to rescue the children, but after ten minutes, they got bored."],
+    ["Stage direction","(The Pirates all show boredom.)"],
+    ["Narrator","So the evil pirates decided to push the children into the sea with the crocodile."],
+    ["Stage direction","(The Crocodile paces below the stage by the audience.)"],
+    ["Captain Hook","Sorry, children. Peter Pan must be too busy to save you!"],
+    ["Pirates","Time to swim with the crocodile!"],
+    ["Music cue","(Dramatic music plays)"],
+    ["Peter","Not so fast, Hook! Leave my friends alone!"],
+    ["Narrator","Peter Pan and his friends arrived on the pirate ship just in time."],
+    ["Stage direction","(Peter Pan stands ready to fight, with Tinker Bell and the Lost Kids by his side. They freeze as a camera-shutter sound plays.)"],
+    ["Narrator","The Pirates and the Lost Kids had a big fight."],
+    ["Stage direction","(All members of the cast move to a fight position, then freeze as a camera-shutter sound plays.)"],
+    ["Narrator","The Lost Kids win! Soon, Peter Pan and Hook are the only ones left fighting."],
+    ["Stage direction","(The Pirates kneel with their arms raised in surrender while the Lost Kids celebrate. Peter and Hook stand at the edge of the stage, with the Crocodile beneath them. They all freeze as a camera-shutter sound plays.)"],
+    ["Peter","Give up, Hook. There’s no way you will win!"],
+    ["Captain Hook","Never! I would rather swim with the Crocodile than be captured by you! Goodbye, Peter. Until we meet again!"],
+    ["Stage direction","(Hook drops down to the audience level, and the Crocodile starts to chase him. Hook can be heard shouting as he runs away.)"],
+    ["Peter","We did it, everyone! We won!"],
+    ["All Characters","Yay!"],
+    ["Wendy","I think it’s time we went home. Our parents will start to worry about us."],
+    ["Stage direction","(Curtains close. End of Scene 3.)"],
+    ["Music cue","(Celebratory music plays.)"]]]
+];
+const root=document.querySelector('#script');
+let lines=[];
+sections.forEach(([title,items])=>{
+  const section=document.createElement('section'); section.className='scene';
+  section.innerHTML=`<h2>${title}</h2>`;
+  items.forEach(([speaker,text])=>{
+    const el=document.createElement('p');
+    const isDirection=speaker==='Stage direction'||speaker==='Music cue'||speaker==='Characters';
+    el.className='line'+(isDirection?' stage':'');
+    el.innerHTML=`<strong>${speaker}</strong><span>${text}</span>`;
+    el.dataset.spoken=isDirection?'false':'true';
+    section.appendChild(el); lines.push(el);
+  }); root.appendChild(section);
+});
+const spokenLines=lines.filter(el=>el.dataset.spoken==='true');
+const spokenTimings=[
+  [1,15],[15,25],[25,37],[37,39],[39,41],[41,46],[46,48],[48,51],[51,53],
+  [53,55],[55,57],[57,67],[67,73],[73,75],[75,79],[79,85],[85,88],[88,90],
+  [90,92],[92,94],[94,96],[96,100],[100,102],[102,109],[109,121],[121,130],
+  [130,136],[136,141],[141,145],[145,155],[155,162],[162,172],[172,176],[176,190],
+  [190,194],[194,196],[196,206.53]
+];
+const play=document.querySelector('#play'), stop=document.querySelector('#stop'), now=document.querySelector('#now'), count=document.querySelector('#count'), bar=document.querySelector('#bar');
+const recording=document.querySelector('#recording');
+count.textContent=`0 of ${spokenLines.length}`;
+let index=-1;
+function paint(i){ const current=spokenLines[i]; lines.forEach(el=>{const n=spokenLines.indexOf(el);el.classList.toggle('active',el===current);el.classList.toggle('done',n>=0&&n<i)}); count.textContent=`${Math.min(i+1,spokenLines.length)} of ${spokenLines.length}`; if(current){now.textContent=current.querySelector('strong').textContent;current.scrollIntoView({behavior:'smooth',block:'center'});} }
+function sync(){
+  const t=recording.currentTime;
+  const next=spokenTimings.findIndex(([start,end])=>t>=start&&t<end);
+  if(next>=0&&next!==index){index=next;paint(index);}
+  if(recording.duration)bar.style.width=`${Math.min((t/recording.duration)*100,100)}%`;
+  if(!recording.paused&&!recording.ended)requestAnimationFrame(sync);
+}
+play.addEventListener('click',async()=>{
+  if(recording.ended||recording.currentTime>=spokenTimings.at(-1)[1])recording.currentTime=0;
+  play.textContent='Playing…';await recording.play();requestAnimationFrame(sync);
+});
+stop.addEventListener('click',()=>{recording.pause();play.textContent='▶ Continue';now.textContent='Paused';});
+recording.addEventListener('ended',()=>{index=spokenLines.length;play.textContent='↻ Read again';now.textContent='Scene complete';bar.style.width='100%';});
+spokenLines.forEach((line,i)=>line.addEventListener('click',async()=>{index=i;recording.currentTime=spokenTimings[i][0];paint(i);await recording.play();play.textContent='Playing…';requestAnimationFrame(sync);}));
+</script>
+</body>
+</html>
